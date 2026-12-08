@@ -39,6 +39,7 @@ En Fase 3 el ESP32 IR le da a HA: power, volumen (el real del living), mute y
 | HomeKit accessory "TV Sala" | puerto 21064 | el LG como TV HomeKit → remote del Centro de Control de iOS (teclas mapeadas por la automatización `homekit_remote_lg`) |
 | HACS | instalado, **sin configurar** | login GitHub pendiente; gestiona `samsungtv_smart` |
 | Bluetooth | adaptador interno R2130 | disponible para BLE futuro |
+| NUT (UPS) | host R2130 (no contenedor) | UPS Hikvision por USB (chipset MGE/Eaton). `upsd` en loopback + `192.168.1.17:3493`; integración NUT nativa → `sensor.hikvision_*`. `upsmon` master apaga la R2130; la mini-PC es esclavo (apaga primero). Ver [`runbooks/ups-nut.md`](runbooks/ups-nut.md) |
 | Tailscale (host, no HA) | `tailscale serve` → 8123 | `https://r2130.tail71f19f.ts.net` |
 | FaceEmbed API (`face-embed`, experimental) | contenedor, puerto 8000 | Reconocimiento facial en Hailo-8 (SCRFD + ArcFace, embedding 512-d ~11ms). HailoRT 4.20 dockerizado (no toca el host). DB SQLite en `face-embed/data/`. Scripts en `face-embed/scripts/`. Ver [`referencia-arcface.md`](referencia-arcface.md) |
 | face-recognizer (`face-recognizer`) | contenedor, profile **`experimental`** | Captura `/dev/video0` (Redragon) → face-embed → MQTT. Crea `sensor.ultima_cara` por Discovery. **NO arranca en la casa principal** (profile `experimental`, no `face`): un `docker compose up -d` normal no toca la cámara. Levantarlo solo bajo demanda con `COMPOSE_PROFILES=...,experimental` |
@@ -59,6 +60,7 @@ En Fase 3 el ESP32 IR le da a HA: power, volumen (el real del living), mute y
 - `sensor.ultima_cara` — último reconocido por la cámara (vía MQTT); atributos `similarity`, `visto`
 - `input_boolean.lucas_visto_camara` — señal blanda: Lucas visto por cámara (no cambia house_mode solo)
 - `binary_sensor.salud_face_embed` / `salud_mcp` / `salud_home_assistant` — salud de servicios (device_class problem; off=ok, on=problema)
+- `sensor.hikvision_status` / `_battery_charge` / `_battery_runtime` / `_load` / `_input_voltage` / `_output_voltage` — UPS (vía NUT). La automatización usa `sensor.hikvision_status_data` (raw `OL`/`OB`/`LB`). El apagado seguro lo hace `upsmon`, no HA
 - `sensor.node_cpu` / `node_ram` / `node_temp_cpu` / `node_temp_nvme` / `node_disk` / `node_last_backup_age` + `binary_sensor.node_nvme_smart` — métricas del host R2130 (device "Nodo R2130"), publicadas cada ~1 min por `scripts/node-metrics.sh` (cron root). La temp del Hailo-8 no se expone (no hay hwmon/hailortcli on-demand); se muestra la del NVMe. `node_last_backup_age` = horas desde el último backup off-site (lee el marker `.last-backup-offsite`). **Gotcha:** esta versión de HA ignora el `object_id` en MQTT Discovery, así que los sensores nacen como `sensor.nodo_r2130_nodo_*` y se renombran a mano por WebSocket a `sensor.node_*` (en una casa nueva, repetir el rename)
 - Scripts nuevos dormitorio: `tv_app_dormitorio` (param `app_id`), `flow_dormitorio`,
   `netflix_dormitorio`, `youtube_dormitorio`; `flow_canal_dormitorio` ahora abre Flow solo.
@@ -120,6 +122,7 @@ En Fase 3 el ESP32 IR le da a HA: power, volumen (el real del living), mute y
 | `face_reconocido` / `face_lucas_presencia` | Notif al reconocer (o cara desconocida); prende/apaga `lucas_visto_camara` (señal blanda) |
 | `salud_alerta` | Notif al iPhone cuando un servicio no-core cae/recupera (transición) |
 | `nodo_alerta` | Notif accionable de salud del host: disco `/` > 85% (5 min), temp CPU > 80 °C (2 min), SMART del NVMe en falla, o backup off-site > 36 h |
+| `energia_ups` | Avisos de la UPS: corte de luz (OB), batería crítica (LB), recuperación (OL). El apagado seguro lo hace `upsmon`, no esta automatización |
 
 ## Control desde el iPhone
 

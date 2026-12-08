@@ -38,6 +38,17 @@ semántico + MCP de dominio) es el norte, pero depende de la compra USA (sensore
 
 Fase 2 (presencia física: Zigbee/mmWave/door) es el próximo norte, espera compra USA.
 
+## UPS (NUT)
+
+- HECHO 2026-12-08: UPS Hikvision integrada por NUT (spec/runbook `ups-nut.md`). R2130 = master
+  (driver usbhid-ups + upsd + upsmon → apagado seguro), sensores `sensor.hikvision_*` en HA,
+  automatización `energia_ups` (corte/recuperación/batería crítica). Reemplaza el "Mini DC UPS" del
+  BOM (ya no hace falta comprarlo).
+- **PENDIENTE (acción usuario): mini-PC como esclavo.** Config ya puesta (`/etc/nut/`, servicio
+  habilitado), pero `nut` en Arch quedó contra una `libssl` más nueva (`libssl.so.4` faltante). Falta
+  `sudo pacman -Syu` (update completo + reboot) en la mini-PC; después `systemctl start nut-monitor`
+  y queda el apagado seguro de la mini-PC también. Ver gotcha en `runbooks/ups-nut.md`.
+
 ## Abiertos
 
 - **Test de vida real de llegada/salida**: primera vez que Lucas salga del depto, verificar

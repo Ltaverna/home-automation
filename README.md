@@ -74,6 +74,7 @@ incluidos en los backups.
 │   ├── secrets.yaml          → st_bearer, st_url, lg_mac, samsung_mac (NO va a git; ver secrets.yaml.example)
 │   └── custom_components/    → HACS + samsungtv_smart + ha_mcp_tools (NO va a git; en backup)
 ├── healthmon/ face-embed/ face-recognizer/ cloudflared/  → contenedores propios (Dockerfile)
+├── nut/                      → config NUT (UPS) host-level: r2130 (master) + minipc (slave); passwords fuera de git
 ├── mosquitto/config/mosquitto.conf
 ├── .restic-env(.example)     → credenciales R2 para el backup off-site (real fuera de git)
 ├── .github/workflows/ci.yml  → CI: yamllint + docker compose config + gitleaks

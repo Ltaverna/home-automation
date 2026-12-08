@@ -44,6 +44,11 @@ repo en `/opt/home-automation` (deploy key read-only propia de esa casa).
   `configuration.yaml`. Copiar el credentials JSON del túnel a `cloudflared/` (fuera de git).
 - Activar la integración `ha_mcp_tools`; el secret_path se genera solo (queda en `.storage`).
 
+## 6bis. UPS (si la casa tiene) — host-level
+NUT corre en el host (no en Docker). Seguir [`ups-nut.md`](ups-nut.md): instalar `nut-server`/`nut-client`,
+copiar `nut/r2130/*` a `/etc/nut/`, crear `upsd.users`/`upsmon.conf` con passwords propias, y conectar
+la integración NUT en HA. Si hay una segunda máquina a proteger, sumarla como esclavo (`nut/minipc/*`).
+
 ## 7. Verificar
 - `docker exec homeassistant python -m homeassistant --script check_config -c /config`.
 - Vista "Salud" (si profile `obs`): servicios en verde.
