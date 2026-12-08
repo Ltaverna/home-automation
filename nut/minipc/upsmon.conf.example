@@ -1,0 +1,10 @@
+# Copiar a /etc/nut/upsmon.conf (root:nut 640) en la mini-PC. Password = la de [upsslave] del master.
+MONITOR hikvision@192.168.1.17 1 upsslave CAMBIAR_SLAVE slave
+MINSUPPLIES 1
+SHUTDOWNCMD "/usr/bin/systemctl poweroff"
+POLLFREQ 5
+POLLFREQALERT 5
+HOSTSYNC 30
+DEADTIME 15
+NOCOMMWARNTIME 300
+FINALDELAY 5

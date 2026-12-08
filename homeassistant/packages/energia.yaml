@@ -1,0 +1,52 @@
+# Package energia: avisos de la UPS (corte / recuperación / batería crítica).
+# El APAGADO seguro NO vive acá: lo hace upsmon (determinístico, local). Esto solo notifica.
+# Usa el raw de NUT (sensor.hikvision_status_data: OL / OB / LB) por ser más robusto que el string.
+
+automation:
+  - id: energia_ups
+    alias: "Energía: avisos de la UPS"
+    description: >-
+      Notifica corte de luz (OB), recuperación (vuelve a OL) y batería crítica (LB).
+      El apagado seguro de R2130 + mini-PC lo maneja upsmon, no esta automatización.
+    triggers:
+      - trigger: state
+        entity_id: sensor.hikvision_status_data
+    conditions:
+      - condition: template
+        value_template: >-
+          {{ trigger.from_state is not none
+             and trigger.from_state.state not in ['unknown', 'unavailable'] }}
+    actions:
+      - variables:
+          to: "{{ trigger.to_state.state }}"
+          from: "{{ trigger.from_state.state }}"
+          bat: "{{ states('sensor.hikvision_battery_charge') }}"
+          mins: "{{ (states('sensor.hikvision_battery_runtime') | int(0) / 60) | round }}"
+      - choose:
+          # Corte: aparece OB (antes no estaba)
+          - conditions:
+              - condition: template
+                value_template: "{{ 'OB' in to and 'OB' not in from }}"
+            sequence:
+              - action: notify.mobile_app_lucass_iphone
+                data:
+                  title: "⚡ Se cortó la luz"
+                  message: "El R2130 está en batería ({{ bat }}%, ~{{ mins }} min de autonomía)."
+          # Batería crítica: aparece LB → upsmon va a apagar
+          - conditions:
+              - condition: template
+                value_template: "{{ 'LB' in to and 'LB' not in from }}"
+            sequence:
+              - action: notify.mobile_app_lucass_iphone
+                data:
+                  title: "🔋 Batería crítica — apagando"
+                  message: "Batería {{ bat }}%. Las máquinas se apagan de forma segura."
+          # Recuperación: ya no hay OB (volvió la luz)
+          - conditions:
+              - condition: template
+                value_template: "{{ 'OB' not in to and 'OB' in from }}"
+            sequence:
+              - action: notify.mobile_app_lucass_iphone
+                data:
+                  title: "✅ Volvió la luz"
+                  message: "Energía restablecida. Batería {{ bat }}%."

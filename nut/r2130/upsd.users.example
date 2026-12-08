@@ -1,0 +1,7 @@
+# Copiar a /etc/nut/upsd.users (root:nut 640) con passwords reales (openssl rand -hex 24).
+[upsmaster]
+  password = CAMBIAR_MASTER
+  upsmon master
+[upsslave]
+  password = CAMBIAR_SLAVE
+  upsmon slave

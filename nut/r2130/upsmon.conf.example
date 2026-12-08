@@ -1,0 +1,11 @@
+# Copiar a /etc/nut/upsmon.conf (root:nut 640). La password = la de [upsmaster].
+MONITOR hikvision@localhost 1 upsmaster CAMBIAR_MASTER master
+MINSUPPLIES 1
+SHUTDOWNCMD "/sbin/shutdown -h +0"
+POLLFREQ 5
+POLLFREQALERT 5
+HOSTSYNC 30
+DEADTIME 15
+RBWARNTIME 43200
+NOCOMMWARNTIME 300
+FINALDELAY 5
