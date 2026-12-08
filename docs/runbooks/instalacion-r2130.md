@@ -51,6 +51,16 @@
    homeassistant/home-assistant_v2.db`. (Si no existe el `.bak`, el backup se hizo sin sqlite3 y trae la `.db`.)
 5. `docker compose up -d`.
 
+## Red / WiFi (resiliencia)
+- El R2130 va por **WiFi** a **IPLAN** (SSIDs `IPLAN-936085` / `-5G`); el DHCP de IPLAN le reserva
+  `192.168.1.17`. **HUAWEI-5G-2GNw** es fallback de internet (autoconnect-priority -10).
+- `scripts/prefer-wifi.sh` + `prefer-wifi.timer` (systemd, 3 min): si cayó a la Huawei y IPLAN está
+  en rango, lo reconecta solo a IPLAN. Setup: copiar los units a `/etc/systemd/system/` y
+  `systemctl enable --now prefer-wifi.timer`.
+- **Síntoma de "saltó de red":** HA/MCP/landing dan 200 (por Tailscale/Cloudflare) pero la LAN `.17`
+  no responde → el nodo está en la Huawei. Rescate por Tailscale: `sudo scripts/prefer-wifi.sh`
+  (o `nmcli connection up preconfigured`), luego `systemctl restart nut-server nut-monitor`.
+
 ## Acceso remoto (Tailscale)
 - R2130 en tailnet: `100.105.233.7` / `https://r2130.tail71f19f.ts.net` (proxy `tailscale serve` → 8123).
 - HA Companion en iPhone: external URL = la URL de tailscale; internal URL = http://192.168.1.17:8123.

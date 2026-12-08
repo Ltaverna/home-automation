@@ -82,7 +82,8 @@ incluidos en los backups.
 │   ├── backup.sh             → cron 04:30 → /opt/backups (tar local, 14 días; DB consistente sqlite3)
 │   ├── backup-offsite.sh     → cron 04:45 → Cloudflare R2 (restic cifrado, 7d/4w/6m)
 │   ├── restic-check.sh       → cron semanal → integridad del repo restic
-│   └── node-metrics.sh       → cron root 1 min → métricas del host (CPU/RAM/temp/NVMe/SMART/backup) a MQTT
+│   ├── node-metrics.sh       → cron root 1 min → métricas del host (CPU/RAM/temp/NVMe/SMART/backup) a MQTT
+│   └── prefer-wifi.sh        → systemd timer 3 min → devuelve el R2130 a la WiFi IPLAN si cayó al fallback
 └── docs/
     ├── estado-actual.md      → INVENTARIO VIVO: qué hay hoy y cómo se usa
     ├── roadmap-evolucion-arquitectura.md → norte del proyecto (semantic home / edge AI)
